@@ -1,0 +1,2 @@
+# ai-costs
+AI FINOPS COST OPTIMIZATION

@@ -204,12 +204,14 @@ def render_table(headers: list[str], rows: list[list[str]]) -> str:
         for i, cell in enumerate(row):
             widths[i] = max(widths[i], len(str(cell)))
 
-    def line(cells, pad):
-        return "  ".join(str(c).ljust(w) if i == 0 else str(c).rjust(w)
-                         for i, (c, w) in enumerate(zip(cells, widths)))
+    def line(cells):
+        return "  ".join(
+            str(c).ljust(w) if i == 0 else str(c).rjust(w)
+            for i, (c, w) in enumerate(zip(cells, widths))
+        )
 
     out = [line(headers), "  ".join("-" * w for w in widths)]
-    out.extend(line(r, None) for r in rows)
+    out.extend(line(r) for r in rows)
     return "\n".join(out)
 
 
@@ -356,6 +358,23 @@ def main(argv: Optional[list[str]] = None) -> int:
     return 0
 
 
-if __name__ == "__main__":
-    raise SystemExit(main())
+# ---------------------------------------------------------------------------
+# Jupyter-friendly entry point
+# ---------------------------------------------------------------------------
+# Just call main() or main([...]) from a cell.
+# Examples:
+#   main()
+#   main(["--list-models"])
+#   main(["--json"])
+#   main(["--days", "22", "--cache-hit", "0.9"])
+#   main(["path/to/scenario.json"])
+#
+# When you later turn this into a script, replace the block below with:
+#   if __name__ == "__main__":
+#       raise SystemExit(main())
 
+if __name__ == "__main__":
+    # Detect Jupyter so kernel flags (-f etc.) don't break argparse
+    if "ipykernel" in sys.modules or "IPython" in sys.modules:
+        raise SystemExit(main([]))
+    raise SystemExit(main())

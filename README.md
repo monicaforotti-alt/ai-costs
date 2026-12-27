@@ -1,2 +1,28 @@
-# ai-costs
-AI FINOPS COST OPTIMIZATION
+# AI Cost Calculator and Cost Optimization
+
+Estimates the cost of AI for a company: usage, one-off and recurring costs, TCO, ROI, payback and pilot tracking. Python 3.8+, no extra libraries.
+
+**All default values are invented examples. Replace them with your own.**
+
+## Run
+
+    python ai_cost_calculator.py                 # example values
+    python ai_cost_calculator.py --template      # show all settings
+    cp config.example.json config.json           # then edit it
+    python ai_cost_calculator.py config.json
+
+## Settings
+
+- `model`: `api`, `saas` or `self_hosted`
+- `one_off`, `recurring_month`: your entries replace the whole group, so list every item
+- `pilot_actuals`: measured monthly values, flagged if they differ by more than `alert_threshold`
+
+## Example output
+
+    TCO (3 years): CHF 361,715
+    ROI:            152%
+    Payback:        month 8
+
+## Test
+
+    python -m unittest discover -s tests

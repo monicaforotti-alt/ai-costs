@@ -1,3 +1,11 @@
+#!/usr/bin/env python3
+"""AI cost calculator.
+
+Usage:
+    python ai_cost_calculator.py                 # example values
+    python ai_cost_calculator.py config.json     # override any value
+    python ai_cost_calculator.py --template      # print a config template
+"""
 import json
 import math
 import sys
@@ -56,7 +64,31 @@ def load_config(path=None):
         cfg.update(user)
     if cfg["model"] not in ("api", "saas", "self_hosted"):
         sys.exit('model must be "api", "saas" or "self_hosted"')
+    validate(cfg)
     return cfg
+
+
+def validate(cfg):
+    """Stop on negative, non-numeric or out-of-range settings."""
+    for key, default in DEFAULTS.items():
+        value = cfg[key]
+        if isinstance(default, (int, float)):
+            items = {key: value}
+        elif key in ("one_off", "recurring_month", "pilot_actuals"):
+            if not isinstance(value, dict):
+                sys.exit(f"{key} must be a group of name/value pairs")
+            items = {f"{key}.{k}": v for k, v in value.items()}
+        else:
+            continue
+        for name, v in items.items():
+            minimum = -0.99 if name == "annual_growth" else 0
+            if (isinstance(v, bool) or not isinstance(v, (int, float))
+                    or v < minimum):
+                sys.exit(f"{name} must be a number >= {minimum}")
+    if not isinstance(cfg["years"], int) or cfg["years"] < 1:
+        sys.exit("years must be a whole number >= 1")
+    if cfg["amortisation_months"] <= 0:
+        sys.exit("amortisation_months must be greater than 0")
 
 
 def monthly_usage(c, growth=1.0):

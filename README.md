@@ -1,6 +1,8 @@
 # AI Cost Calculator and Cost Optimization
 
-Estimates the cost of AI for a company: usage, one-off and recurring costs, TCO, ROI, payback and pilot tracking. Python 3.8+, no extra libraries.
+It estimates the cost of AI for small companies and start ups: usage, one-off and recurring costs, TCO, ROI, payback and pilot tracking. the goal is  triying  to optimize them. 
+
+Python 3.8+, no extra libraries.
 
 **All default values are invented examples. Replace them with your own.**
 

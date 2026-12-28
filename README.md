@@ -1,6 +1,8 @@
 # AI Cost Calculator and Cost Optimization
 
-It estimates the cost of AI for small companies and start ups: usage, one-off and recurring costs, TCO, ROI, payback and pilot tracking. the goal is  triying  to optimize them. 
+Helps small companies and startups estimate, track and optimise the cost of AI: usage, one-off and recurring costs, TCO, ROI, payback and pilot tracking.
+
+Planned: optimisation scenarios comparing models, token use and delivery options (API, SaaS, self-hosted).It estimates the cost of AI for small companies and start ups: usage, one-off and recurring costs, TCO, ROI, payback and pilot tracking. the goal is  triying  to optimize them. 
 
 Python 3.8+, no extra libraries.
 

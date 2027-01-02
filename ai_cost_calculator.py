@@ -64,7 +64,31 @@ def load_config(path=None):
         cfg.update(user)
     if cfg["model"] not in ("api", "saas", "self_hosted"):
         sys.exit('model must be "api", "saas" or "self_hosted"')
+    validate(cfg)
     return cfg
+
+
+def validate(cfg):
+    """Stop on negative, non-numeric or out-of-range settings."""
+    for key, default in DEFAULTS.items():
+        value = cfg[key]
+        if isinstance(default, (int, float)):
+            items = {key: value}
+        elif key in ("one_off", "recurring_month", "pilot_actuals"):
+            if not isinstance(value, dict):
+                sys.exit(f"{key} must be a group of name/value pairs")
+            items = {f"{key}.{k}": v for k, v in value.items()}
+        else:
+            continue
+        for name, v in items.items():
+            minimum = -0.99 if name == "annual_growth" else 0
+            if (isinstance(v, bool) or not isinstance(v, (int, float))
+                    or v < minimum):
+                sys.exit(f"{name} must be a number >= {minimum}")
+    if not isinstance(cfg["years"], int) or cfg["years"] < 1:
+        sys.exit("years must be a whole number >= 1")
+    if cfg["amortisation_months"] <= 0:
+        sys.exit("amortisation_months must be greater than 0")
 
 
 def monthly_usage(c, growth=1.0):
@@ -131,6 +155,21 @@ def track(c):
     return alerts
 
 
+def compare_costs(c):
+    """Budget vs actual in money: recalculate with the measured values."""
+    actual = {k: v for k, v in c["pilot_actuals"].items()
+              if isinstance(c.get(k), (int, float))}
+    if not actual:
+        return []
+    a = {**c, **actual}
+    fixed = sum(c["recurring_month"].values())
+    return [("Usage cost / month", monthly_usage(c), monthly_usage(a)),
+            ("Run cost / month", monthly_usage(c) + fixed,
+             monthly_usage(a) + fixed),
+            (f"TCO ({c['years']} years)", calculate(c)["tco"],
+             calculate(a)["tco"])]
+
+
 def report(c, r):
     cur = c["currency"]
     print(f"\nUse case: {c['use_case']} | {c['users']} users | {c['model']}")
@@ -152,6 +191,16 @@ def report(c, r):
     alerts = track(c)
     print("\nPilot tracking:")
     print("\n".join(f"  {a}" for a in alerts) or "  no actuals yet")
+    rows = compare_costs(c)
+    if rows:
+        print(f"\nBudget vs actual ({cur}):")
+        print(f"  {'':<20}{'Budget':>12}{'Actual':>12}{'Variance':>12}")
+        for label, budget, actual in rows:
+            diff = actual - budget
+            over = budget and abs(diff / budget) > c["alert_threshold"]
+            pct = f" ({diff / budget:+.0%})" if budget else ""
+            print(f"  {label:<20}{budget:>12,.0f}{actual:>12,.0f}"
+                  f"{diff:>+12,.0f}{pct}{' ALERT' if over else ''}")
 
 
 def main():
